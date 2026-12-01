@@ -167,3 +167,12 @@ body.portrait-map.map-expanded .view-flow{gap:10px}
  body.portrait-map .board{grid-template-rows:210px var(--reference-size,380px)}
  body.portrait-map.map-expanded{overflow:hidden}
 }
+
+/* Карта сохраняет полезную высоту независимо от объёма справочной. */
+@media(max-width:1000px) and (orientation:portrait){
+ body{overflow-y:auto}
+ .app{height:auto;min-height:100dvh;grid-template-rows:56px 40px auto 20px}
+ body.portrait-map .board{grid-template-rows:clamp(320px,43dvh,370px) var(--reference-size,440px)}
+ body.portrait-map .plan{min-height:0}
+ body.portrait-map.map-expanded{overflow:hidden}
+}

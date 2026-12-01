@@ -92,7 +92,7 @@
         const active=views.find(v=>!v.hidden),savedPage=document.body.dataset.page,expanded=document.body.classList.contains('map-expanded');
         if(expanded)document.body.classList.remove('map-expanded');
         let needed=0;
-        board.style.setProperty('--reference-size',Math.max(240,board.clientHeight-350)+'px');
+        board.style.setProperty('--reference-size','240px');
         views.forEach(v=>{
           views.forEach(other=>other.hidden=other!==v);
           document.body.dataset.page=v.id.slice(5);
