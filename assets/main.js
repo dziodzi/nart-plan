@@ -82,36 +82,9 @@
   window.addEventListener('popstate',()=>show());window.addEventListener('hashchange',()=>show());
 
   function createPanelFit(){
-    const board=$('.board');
     views.forEach(v=>v.classList.toggle('no-action',!$('.sheet-action',v)));
-    let measuredWidth=0,measuredPortrait=null;
-    function fit(force=false){
-      const portrait=matchMedia('(max-width:1000px) and (orientation:portrait)').matches;
-      const width=board.clientWidth;
-      if(!force&&width===measuredWidth&&portrait===measuredPortrait)return;
-      measuredWidth=width;measuredPortrait=portrait;
-      if(portrait){
-        // Замеряем все вкладки только при изменении окна или загрузке шрифтов.
-        // Одна высота на весь интерфейс, независимо от выбранного раздела.
-        const active=views.find(v=>!v.hidden),savedPage=document.body.dataset.page,expanded=document.body.classList.contains('map-expanded');
-        if(expanded)document.body.classList.remove('map-expanded');
-        let needed=0;
-        board.style.setProperty('--reference-size','240px');
-        views.forEach(v=>{
-          views.forEach(other=>other.hidden=other!==v);
-          document.body.dataset.page=v.id.slice(5);
-          const flow=$('.view-flow',v),ref=$('#reference');
-          needed=Math.max(needed,ref.clientHeight+Math.max(0,flow.scrollHeight-flow.clientHeight)+2);
-        });
-        views.forEach(v=>v.hidden=v!==active);document.body.dataset.page=savedPage;
-        board.style.setProperty('--reference-size',Math.ceil(needed)+'px');
-        if(expanded)document.body.classList.add('map-expanded');
-      }else board.style.removeProperty('--reference-size');
-    }
-    new ResizeObserver(()=>fit()).observe(board);
-    if(document.fonts)document.fonts.ready.then(()=>fit(true));
-    window.addEventListener('resize',()=>fit());
-    return fit;
+    // Геометрией управляет только CSS: навигация не запускает замеры вкладок.
+    return ()=>{};
   }
 
   const dialog=$('#request-dialog'),form=$('#request-form');let formStep=0,requestTrigger=null;

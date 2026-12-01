@@ -206,3 +206,95 @@ body.portrait-map.map-expanded .view-flow{gap:10px}
  body.portrait-map .board{grid-template-rows:clamp(390px,52svh,480px) var(--reference-size,390px)}
  body.portrait-map.map-expanded{height:100svh}
 }
+
+/* Один экран: постоянная карта и компактная справочная без прокрутки. */
+html,body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{height:100svh}
+.app{height:100%;min-height:0;grid-template-rows:64px 44px minmax(0,1fr) 22px}
+.board{min-height:0;grid-template-columns:minmax(0,1fr) 398px;grid-template-rows:minmax(0,1fr)}
+.reference{grid-template-rows:minmax(0,1fr);overflow:clip;min-height:0}
+.reference-label,.reference-bottom{display:none}
+.reference-scroll{min-height:0;overflow:clip}
+.view{padding:18px 22px;gap:12px;min-height:0;overflow:clip}
+.view-head{min-height:38px}
+.view h2{font-size:28px;line-height:1.15}
+.view-flow{gap:12px;overflow:clip}
+.panel-block{font-size:15px;line-height:1.45}
+.service-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.service-nav a{min-height:44px;font-size:13px;padding:8px 3px}
+.service-nav a:nth-child(-n+2){border-bottom:0}
+.service-nav a:not(:last-child){border-right:1px solid #bec5b4}
+.service-documents span{display:none}
+.contact-phone,.contact-mail{font-size:18px}
+.contact-pair{gap:6px}
+.action{font-size:14px;min-height:42px;padding:10px 12px}
+@media(max-width:1000px) and (orientation:portrait){
+ body{height:100svh;min-height:0;overflow:hidden}
+ .app{height:100%;min-height:0;grid-template-rows:48px 36px minmax(0,1fr) 18px}
+ body.portrait-map .board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 272px}
+ body.portrait-map .plan{display:block;position:relative;min-height:0;overflow:hidden;border-right:0;border-bottom:1px solid var(--ink)}
+ body.portrait-map .plan-heading{height:32px;padding:3px 14px;position:relative;z-index:2;background:var(--map)}
+ body.portrait-map .plan-heading h1{font-size:20px}
+ body.portrait-map .drawing{position:absolute;inset:32px 0 0;min-height:0}
+ body.portrait-map .map-controls{position:absolute;top:38px;left:8px;right:8px;z-index:3;min-height:40px;padding:0;border:0;pointer-events:none}
+ body.portrait-map .map-controls button{pointer-events:auto;background:var(--paper);border:1px solid #bac2af;min-height:40px;padding:8px;font-size:11px}
+ body.portrait-map .map-zoom{gap:4px}
+ body.portrait-map .map-zoom button{width:40px;height:40px;font-size:23px}
+ body.portrait-map .map-index{position:absolute;left:0;right:0;bottom:0;z-index:3;height:34px;background:#f6f5eeed;border-top:1px solid #c9d0be;padding:0 12px}
+ body.portrait-map .map-index>span{display:none}
+ body.portrait-map .map-index select{max-width:none;flex:1;min-height:34px;padding-top:4px;padding-bottom:4px;font-size:12px}
+ body.portrait-map .clear-building{min-height:34px;font-size:12px}
+ .view{padding:10px 16px;gap:8px}
+ .view-head{min-height:30px}
+ .view h2{font-size:24px}
+ .view-flow{gap:8px}
+ .panel-block{font-size:14px;line-height:1.4}
+ .rent-types a,.option-grid a{font-size:18px;min-height:38px;padding:7px 0}
+ .rent-types a[aria-current=true]{padding-bottom:5px}
+ .service-nav a{min-height:40px;font-size:13px;padding:8px 3px}
+ .service-copy{gap:6px}
+ .service-documents a{padding:7px 0}
+ .resident-row{padding:7px 0;gap:10px}
+ .resident-row img,.building-resident img{width:36px;height:36px}
+ .resident-row strong,.building-resident strong{font-size:17px}
+ .resident-row small,.building-resident small{font-size:12px;margin-top:3px}
+ .demo-note{font-size:11px}
+ .contact-phone,.contact-mail{font-size:17px}
+ .contact-pair{gap:4px}
+ .inline-links{font-size:14px}
+ .action{min-height:40px;font-size:13px;padding:9px 10px}
+ body.portrait-map .reference{grid-template-rows:minmax(0,1fr);visibility:visible}
+ body.portrait-map.map-expanded .plan{position:fixed;inset:0;z-index:30;height:auto;display:block}
+ body.portrait-map.map-expanded .plan-heading{height:44px;padding-top:8px}
+ body.portrait-map.map-expanded .drawing{inset:44px 0 0}
+ body.portrait-map.map-expanded .map-controls{top:50px}
+ body.portrait-map.map-expanded .map-index{height:44px}
+ body.portrait-map.map-expanded .reference{height:290px;grid-template-rows:minmax(0,1fr)}
+ body.portrait-map.map-expanded .view{padding:42px 16px 12px}
+ body.portrait-map.map-expanded .view-head{min-height:50px}
+ body.portrait-map.map-expanded .reference-label,body.portrait-map.map-expanded .reference-bottom{display:none}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .app{grid-template-rows:44px 34px minmax(0,1fr) 0}
+ .colophon{display:none}
+ body.portrait-map .board{grid-template-rows:minmax(0,1fr) 260px}
+ .view{padding:8px 14px;gap:6px}.view-flow{gap:6px}
+ .view h2{font-size:23px}.view-head{min-height:28px}
+ .resident-row{padding:5px 0}
+ .panel-block{font-size:14px;line-height:1.35}
+}
+@media(max-width:1000px) and (orientation:landscape){
+ .app{grid-template-rows:44px 34px minmax(0,1fr) 0}.colophon{display:none}
+ body[data-page] .board{grid-template-columns:minmax(0,1fr) min(46vw,420px);grid-template-rows:minmax(0,1fr)}
+ body[data-page] .plan{display:grid;min-height:0;grid-template-rows:44px minmax(0,1fr) 34px;border-right:1px solid var(--ink)}
+ .view{padding:8px 14px;gap:7px}.view-head{min-height:28px}.view h2{font-size:23px}.view-flow{gap:7px}
+ .panel-block{font-size:14px;line-height:1.35}
+ .service-nav a{min-height:38px;font-size:12px}
+ .rent-types a{min-height:36px;font-size:17px;padding:6px 0}.rent-types a[aria-current=true]{padding-bottom:4px}
+ .resident-row{padding:5px 0}.resident-row img{width:32px;height:32px}.resident-row strong{font-size:16px}
+ .action{min-height:38px;padding:8px;font-size:13px}
+ #view-contact .view-flow{display:flex;gap:6px}
+ .contact-phone,.contact-mail,#view-contact .contact-phone,#view-contact .contact-mail{font-size:16px}
+}
+
+@media(max-height:350px) and (orientation:landscape){.view{padding:6px 12px;gap:6px}.view-flow{gap:6px}.resident-row{padding:4px 0}}
