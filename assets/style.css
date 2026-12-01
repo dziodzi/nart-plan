@@ -77,3 +77,36 @@ body.portrait-map .plan-heading h1{font-size:23px}
 @media(max-width:700px){.view{padding:14px 18px;gap:12px}.view-head{min-height:64px}.view h2{font-size:28px}.view-flow{gap:12px}}
 @media(max-width:360px),(max-height:450px){.view{padding:10px 15px;gap:10px}.view-head{min-height:58px}.view h2{font-size:25px}.view-flow{gap:10px}.option-grid a,.rent-types a{font-size:18px;min-height:44px;padding:9px 0}.rent-types a[aria-current=true]{padding-bottom:7px}.resident-row strong,.building-resident strong{font-size:18px}}
 @media(max-height:450px){.view{padding:8px 15px;gap:8px}.view-head{min-height:30px}.view-flow{gap:8px}}
+
+/* План объединяет выбор помещения и карту. */
+.section-nav{justify-content:center}
+.section-nav a:first-child{padding-left:23px}
+.section-nav a:first-child[aria-current=page]::after{left:23px}
+#view-building .view-head{gap:5px}
+#view-building .building-address{margin:0;text-align:center;color:#68725b}
+.contact-phone,.contact-mail{font-family:var(--text);font-size:18px;font-weight:500;line-height:1.4;letter-spacing:0}
+.contact-pair{gap:8px}
+body.portrait-map .map-controls{padding:0 12px;gap:8px}
+body.portrait-map .map-controls button{min-height:44px;font-size:12px;padding:8px}
+body.portrait-map .map-zoom{gap:6px}
+body.portrait-map .map-zoom button{width:44px;height:44px;font-size:24px}
+body.portrait-map .plan{grid-template-rows:40px 52px minmax(0,1fr) 44px}
+body.portrait-map .map-index select{font-size:14px;min-height:44px;max-width:210px}
+body.portrait-map .clear-building{min-height:44px;font-size:12px}
+body.portrait-map.map-expanded .plan{position:fixed;inset:0;z-index:30;grid-template-rows:48px 56px minmax(0,1fr) 52px;border:0}
+body.portrait-map.map-expanded .reference{visibility:hidden}
+body.portrait-map.map-expanded .drawing{border-top:1px solid var(--line)}
+@media(max-width:700px){.section-nav{grid-template-columns:.8fr 1fr 1.2fr 1fr}.section-nav a:first-child{padding:0 4px}.section-nav a:first-child[aria-current=page]::after{left:5px;right:5px}}
+@media(max-width:360px){body.portrait-map .map-controls{gap:4px;padding:0 8px}body.portrait-map .map-controls button{font-size:11px;padding:5px}body.portrait-map .map-zoom button{font-size:24px}.contact-phone,.contact-mail{font-size:18px}}
+@media(max-height:450px){.contact-phone,.contact-mail{font-size:18px}#view-contact .view-flow{gap:6px}#view-contact .panel-block{font-size:14px}}
+@media(max-height:450px){
+ #view-contact .view-flow{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-content:start}
+ #view-contact .view-flow>p:first-child{grid-column:1;grid-row:1}
+ #view-contact .contact-pair{grid-column:2;grid-row:1;align-self:start;gap:6px}
+ #view-contact .view-flow>div:not(.contact-pair){grid-column:2;grid-row:2}
+ #view-contact .view-flow>p:last-child{grid-column:1;grid-row:2}
+ #view-contact .contact-phone,#view-contact .contact-mail{font-size:16px}
+}
+
+@media(max-height:450px) and (min-width:701px){body[data-page="contact"] .board{grid-template-columns:minmax(0,1fr) 480px}}
+@media(max-height:450px) and (max-width:700px) and (orientation:landscape){body[data-page="contact"] .board{grid-template-columns:1fr}body[data-page="contact"] .plan{display:none}}
