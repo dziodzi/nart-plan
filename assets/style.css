@@ -176,3 +176,25 @@ body.portrait-map.map-expanded .view-flow{gap:10px}
  body.portrait-map .plan{min-height:0}
  body.portrait-map.map-expanded{overflow:hidden}
 }
+
+/* Больше места самому плану, меньше — обвязке и справочной. */
+@media(max-width:1000px) and (orientation:portrait){
+ .app{grid-template-rows:48px 36px auto 20px}
+ .masthead{padding-left:14px;padding-right:14px}.brand{width:88px;height:36px}
+ body.portrait-map .board{grid-template-rows:clamp(390px,52dvh,480px) var(--reference-size,390px)}
+ body.portrait-map .plan{grid-template-rows:34px 44px minmax(0,1fr) 36px}
+ body.portrait-map .plan-heading{padding:3px 14px 0}
+ body.portrait-map .plan-heading h1{font-size:21px}
+ body.portrait-map .map-controls{padding:0 10px}
+ body.portrait-map .map-index{padding:0 14px}
+ body.portrait-map .map-index select,body.portrait-map .clear-building{min-height:36px;padding-top:4px;padding-bottom:4px;font-size:12px}
+ .view{padding:10px 16px;gap:10px}.view-head{min-height:42px}.view h2{font-size:25px}
+ .view-flow{gap:10px}.panel-block{font-size:14px;line-height:1.45}
+ .service-nav a{min-height:44px;padding:8px;font-size:14px}
+ .resident-row{padding:8px 0}.resident-row strong,.building-resident strong{font-size:17px}
+ .resident-row img,.building-resident img{width:40px;height:40px}
+ .contact-phone,.contact-mail{font-size:17px}
+ .action{min-height:42px;font-size:13px;padding:10px 12px}
+ body.portrait-map.map-expanded .plan{grid-template-rows:48px 56px minmax(0,1fr) 52px}
+ body.portrait-map.map-expanded .map-index select,body.portrait-map.map-expanded .clear-building{min-height:44px;font-size:14px}
+}

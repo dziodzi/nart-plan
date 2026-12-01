@@ -126,7 +126,7 @@
     location.href='mailto:info@nart.ru?subject='+encodeURIComponent('НАРТ — запрос на аренду: '+kinds[selectedKind].name)+'&body='+encodeURIComponent(body);
   });
   function createMapUI(svg, stage) {
-    const full = {x:-420,y:-495,w:900,h:570};
+    const full = {x:-410,y:-480,w:870,h:540};
     const portrait = window.matchMedia('(max-width:1000px) and (orientation:portrait)');
     const areas = {entry:{x:-185,y:-195},north:{x:65,y:-375},east:{x:235,y:-190},south:{x:40,y:-40}};
     const buttons = $$('[data-map-area]');
