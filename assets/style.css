@@ -110,3 +110,21 @@ body.portrait-map.map-expanded .drawing{border-top:1px solid var(--line)}
 
 @media(max-height:450px) and (min-width:701px){body[data-page="contact"] .board{grid-template-columns:minmax(0,1fr) 480px}}
 @media(max-height:450px) and (max-width:700px) and (orientation:landscape){body[data-page="contact"] .board{grid-template-columns:1fr}body[data-page="contact"] .plan{display:none}}
+
+/* Единая навигация услуг остаётся на месте во всех подразделах. */
+.service-nav{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #bec5b4}
+.service-nav a{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;line-height:1.3;padding:10px 8px;color:var(--ink)}
+.service-nav a:nth-child(odd){border-right:1px solid #bec5b4}
+.service-nav a:nth-child(-n+2){border-bottom:1px solid #bec5b4}
+.service-nav a[aria-current=page]{background:#e8e9df;box-shadow:inset 0 -3px var(--yellow);font-weight:600}
+.service-nav a:hover{background:#e5e8dc}
+.service-copy{display:grid;gap:8px}
+.service-fact{font-weight:600;color:var(--ink)}
+.service-documents{display:grid;gap:0}
+.service-documents a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.service-documents strong{display:block;font-size:15px;font-weight:500;line-height:1.5;text-decoration:underline;text-underline-offset:4px}
+.service-documents span{display:block;color:#72766a;font-size:13px;line-height:1.5;margin-top:3px}
+@media(max-height:450px){.service-nav a{min-height:40px;padding:7px}.service-copy{gap:6px}.service-documents a{padding:5px 0}.service-documents span{display:none}}
+@media(max-height:450px) and (min-width:701px){body[data-page="access"] .board,body[data-page="cameras"] .board,body[data-page="logistics"] .board,body[data-page="documents"] .board{grid-template-columns:minmax(0,1fr) 480px}}
+@media(max-height:450px) and (max-width:700px) and (orientation:landscape){body[data-page="access"] .board,body[data-page="cameras"] .board,body[data-page="logistics"] .board,body[data-page="documents"] .board{grid-template-columns:1fr}body[data-page="access"] .plan,body[data-page="cameras"] .plan,body[data-page="logistics"] .plan,body[data-page="documents"] .plan{display:none}}
+@media(max-height:450px){.service-nav{grid-template-columns:repeat(4,1fr)}.service-nav a:nth-child(-n+2){border-bottom:0}.service-nav a:not(:last-child){border-right:1px solid #bec5b4}.service-nav a{min-height:44px;padding:8px 4px}}
