@@ -198,3 +198,11 @@ body.portrait-map.map-expanded .view-flow{gap:10px}
  body.portrait-map.map-expanded .plan{grid-template-rows:48px 56px minmax(0,1fr) 52px}
  body.portrait-map.map-expanded .map-index select,body.portrait-map.map-expanded .clear-building{min-height:44px;font-size:14px}
 }
+
+/* Адресная строка браузера не должна менять геометрию страницы при прокрутке. */
+@media(max-width:1000px) and (orientation:portrait){
+ body{height:auto;min-height:100svh}
+ .app{min-height:100svh}
+ body.portrait-map .board{grid-template-rows:clamp(390px,52svh,480px) var(--reference-size,390px)}
+ body.portrait-map.map-expanded{height:100svh}
+}

@@ -84,8 +84,12 @@
   function createPanelFit(){
     const board=$('.board');
     views.forEach(v=>v.classList.toggle('no-action',!$('.sheet-action',v)));
-    function fit(){
-      const portrait=document.body.classList.contains('portrait-map');
+    let measuredWidth=0,measuredPortrait=null;
+    function fit(force=false){
+      const portrait=matchMedia('(max-width:1000px) and (orientation:portrait)').matches;
+      const width=board.clientWidth;
+      if(!force&&width===measuredWidth&&portrait===measuredPortrait)return;
+      measuredWidth=width;measuredPortrait=portrait;
       if(portrait){
         // Замеряем все вкладки только при изменении окна или загрузке шрифтов.
         // Одна высота на весь интерфейс, независимо от выбранного раздела.
@@ -104,9 +108,9 @@
         if(expanded)document.body.classList.add('map-expanded');
       }else board.style.removeProperty('--reference-size');
     }
-    new ResizeObserver(fit).observe(board);
-    if(document.fonts)document.fonts.ready.then(fit);
-    window.addEventListener('resize',fit);
+    new ResizeObserver(()=>fit()).observe(board);
+    if(document.fonts)document.fonts.ready.then(()=>fit(true));
+    window.addEventListener('resize',()=>fit());
     return fit;
   }
 
@@ -226,7 +230,12 @@
     // После перетаскивания не выбираем случайный корпус под пальцем.
     svg.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault();}},true);
     portrait.addEventListener('change',render);
-    new ResizeObserver(render).observe(stage);
+    let stageWidth=0,stageHeight=0;
+    new ResizeObserver(()=>{
+      const next=size();
+      if(Math.abs(next.w-stageWidth)<1&&Math.abs(next.h-stageHeight)<1)return;
+      stageWidth=next.w;stageHeight=next.h;render();
+    }).observe(stage);
     render();
     return {
       select(next) { if(!next&&mode==='building')mode='overview';key=next;render(); },
