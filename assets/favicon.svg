@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="НАРТ"><title>НАРТ</title>
+  <rect width="32" height="32" fill="#E1251B"/><g transform="translate(6 4) scale(1.25)"><path fill="#FFFFFF" d="M0 0H4.2V20H0Z M11.8 0H16V20H11.8Z"/>
+  <defs><clipPath id="cf"><rect x="4.2" y="7.4" width="7.6" height="5.2"/></clipPath></defs>
+  <rect x="4.2" y="7.4" width="7.6" height="5.2" fill="#FFFFFF"/>
+  <g clip-path="url(#cf)" fill="#111111"><path d="M-1.80 12.6L1.20 7.4H2.80L-0.20 12.6Z"/><path d="M1.40 12.6L4.40 7.4H6.00L3.00 12.6Z"/><path d="M4.60 12.6L7.60 7.4H9.20L6.20 12.6Z"/><path d="M7.80 12.6L10.80 7.4H12.40L9.40 12.6Z"/><path d="M11.00 12.6L14.00 7.4H15.60L12.60 12.6Z"/><path d="M14.20 12.6L17.20 7.4H18.80L15.80 12.6Z"/><path d="M17.40 12.6L20.40 7.4H22.00L19.00 12.6Z"/></g></g>
+</svg>
