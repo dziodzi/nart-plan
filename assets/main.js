@@ -18,11 +18,13 @@
   function readHash(){let raw='';try{raw=decodeURIComponent(location.hash.slice(1));}catch{}return aliases[raw]||raw||'territory';}
   function show(focus=false){
 
-    const route=readHash();if(document.body.classList.contains('map-expanded'))setExpanded(false);let page='territory',selected=null;
+    const route=readHash();let page='territory',selected=null;
     if(route.startsWith('building-')){selected=buildings.get(route.slice(9));if(selected)page='building';}
     else if(route==='rent'||route.startsWith('rent-')){page='territory';selectedKind=kinds[route.slice(5)]?route.slice(5):selectedKind;}
     else if(['access','cameras','logistics','documents','residents','contact'].includes(route))page=route;
+    if(document.body.classList.contains('map-expanded')&&page!=='building'&&page!=='territory')setExpanded(false);
     document.body.dataset.page=page;
+    setBuildingSheet(document.body.classList.contains('map-expanded')&&page==='building');
     selectedBuilding=selected?.key||null;
     views.forEach(v=>v.hidden=v.id!=='view-'+page);
     nav.forEach(a=>{const target=a.hash.slice(1);const active=target===page||target==='territory'&&page==='building'||target==='access'&&['cameras','logistics','documents'].includes(page);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -48,7 +50,6 @@
       residentBox.append(img,details);
     }
     if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
-    panelFit();
     currentRoute=route;
     if(focus){const h=$('#view-'+page+' h2');h.tabIndex=-1;h.focus({preventScroll:true});}
   }
@@ -56,10 +57,16 @@
     document.body.classList.toggle('map-expanded',expanded);
     $('#map-expand').setAttribute('aria-expanded',String(expanded));
     $('#map-expand').textContent=expanded?'Свернуть карту':'Развернуть карту';
-    panelFit();
+    setBuildingSheet(expanded&&Boolean(selectedBuilding));
   }
+  function setBuildingSheet(open){
+    const sheet=$('#reference');
+    document.body.classList.toggle('building-sheet',open);
+    sheet.inert=document.body.classList.contains('map-expanded')&&!open;
+  }
+  $('#sheet-dismiss').addEventListener('click',()=>{setBuildingSheet(false);$('#map-expand').focus({preventScroll:true});});
   $('#map-expand').addEventListener('click',()=>setExpanded(!document.body.classList.contains('map-expanded')));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('building-sheet'))setBuildingSheet(false);else setExpanded(false);}});
   function go(route,focus=false){if(readHash()!==route)history.pushState(null,'','#'+encodeURIComponent(route));show(focus);}
   document.addEventListener('click',e=>{
     const building=e.target.closest('[data-building]');if(building){go('building-'+building.dataset.building,true);return;}
@@ -79,15 +86,22 @@
     views.forEach(v=>v.classList.toggle('no-action',!$('.sheet-action',v)));
     function fit(){
       const portrait=document.body.classList.contains('portrait-map');
-      if(portrait&&!document.body.classList.contains('map-expanded')){
-        const mapHeight=Math.min(350,Math.max(200,innerHeight*.42));
-        let referenceSize=Math.max(210,board.clientHeight-mapHeight);
-        board.style.setProperty('--reference-size',referenceSize+'px');
-        const view=views.find(v=>!v.hidden),flow=view&&$('.view-flow',view);
-        if(flow){
-          const extra=Math.max(0,flow.scrollHeight-flow.clientHeight);
-          if(extra>0)board.style.setProperty('--reference-size',(referenceSize+extra+2)+'px');
-        }
+      if(portrait){
+        // Замеряем все вкладки только при изменении окна или загрузке шрифтов.
+        // Одна высота на весь интерфейс, независимо от выбранного раздела.
+        const active=views.find(v=>!v.hidden),savedPage=document.body.dataset.page,expanded=document.body.classList.contains('map-expanded');
+        if(expanded)document.body.classList.remove('map-expanded');
+        let needed=0;
+        board.style.setProperty('--reference-size',Math.max(240,board.clientHeight-350)+'px');
+        views.forEach(v=>{
+          views.forEach(other=>other.hidden=other!==v);
+          document.body.dataset.page=v.id.slice(5);
+          const flow=$('.view-flow',v),ref=$('#reference');
+          needed=Math.max(needed,ref.clientHeight+Math.max(0,flow.scrollHeight-flow.clientHeight)+2);
+        });
+        views.forEach(v=>v.hidden=v!==active);document.body.dataset.page=savedPage;
+        board.style.setProperty('--reference-size',Math.ceil(needed)+'px');
+        if(expanded)document.body.classList.add('map-expanded');
       }else board.style.removeProperty('--reference-size');
     }
     new ResizeObserver(fit).observe(board);
@@ -231,5 +245,5 @@
     overlay.addEventListener('animationend',e=>{if(e.target===overlay&&e.animationName==='arrival-open')finish();});
     document.addEventListener('keydown',escape);setTimeout(finish,1800);
   }
-  show();startArrival();
+  show();panelFit();startArrival();
 })();

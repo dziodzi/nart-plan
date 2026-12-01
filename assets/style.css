@@ -128,3 +128,42 @@ body.portrait-map.map-expanded .drawing{border-top:1px solid var(--line)}
 @media(max-height:450px) and (min-width:701px){body[data-page="access"] .board,body[data-page="cameras"] .board,body[data-page="logistics"] .board,body[data-page="documents"] .board{grid-template-columns:minmax(0,1fr) 480px}}
 @media(max-height:450px) and (max-width:700px) and (orientation:landscape){body[data-page="access"] .board,body[data-page="cameras"] .board,body[data-page="logistics"] .board,body[data-page="documents"] .board{grid-template-columns:1fr}body[data-page="access"] .plan,body[data-page="cameras"] .plan,body[data-page="logistics"] .plan,body[data-page="documents"] .plan{display:none}}
 @media(max-height:450px){.service-nav{grid-template-columns:repeat(4,1fr)}.service-nav a:nth-child(-n+2){border-bottom:0}.service-nav a:not(:last-child){border-right:1px solid #bec5b4}.service-nav a{min-height:44px;padding:8px 4px}}
+
+/* Постоянная геометрия панелей; поверх полной карты выезжает только карточка. */
+.sheet-dismiss{display:none}
+body.portrait-map.map-expanded .reference{
+ position:fixed;left:0;right:0;bottom:0;height:min(360px,calc(100dvh - 156px));z-index:40;
+ visibility:visible;transform:translateY(105%);pointer-events:none;
+ transition:transform 320ms cubic-bezier(.22,.8,.25,1);
+ border-top:1px solid var(--ink);box-shadow:0 -8px 24px #22291f18;
+ grid-template-rows:minmax(0,1fr) 36px;
+}
+body.portrait-map.map-expanded.building-sheet .reference{transform:translateY(0);pointer-events:auto}
+body.portrait-map.map-expanded .reference-label{display:none}
+body.portrait-map.map-expanded .sheet-dismiss{display:block;position:absolute;top:8px;right:10px;z-index:2;min-height:44px;padding:8px 10px;background:var(--paper);border:0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+body.portrait-map.map-expanded .view{padding-top:48px}
+body.portrait-map.map-expanded .view-head{min-height:54px}
+body.portrait-map.map-expanded .view-flow{gap:10px}
+@media(max-height:650px) and (orientation:portrait){
+ .view-head{min-height:32px}.view{gap:8px;padding:10px 15px}.view-flow{gap:8px}
+ .service-nav a{min-height:44px;padding:8px}.service-copy{gap:6px}
+ body.portrait-map .plan{grid-template-rows:36px 44px minmax(0,1fr) 44px}
+ body.portrait-map.map-expanded .plan{grid-template-rows:48px 56px minmax(0,1fr) 52px}
+ body.portrait-map.map-expanded .reference{height:min(340px,calc(100dvh - 120px))}
+}
+@media(max-width:1000px) and (orientation:landscape){
+ body[data-page] .board{grid-template-columns:minmax(0,1fr) 480px}
+ body[data-page] .plan{display:grid}
+}
+@media(max-width:700px) and (orientation:landscape){
+ body[data-page] .board{grid-template-columns:minmax(0,1fr) 380px}
+ body[data-page] .plan{display:grid}
+ .service-nav a{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){body.portrait-map.map-expanded .reference{transition:none}}
+@media(max-height:700px) and (orientation:portrait){
+ body{overflow-y:auto}
+ .app{height:auto;min-height:100dvh;grid-template-rows:56px 40px auto 20px}
+ body.portrait-map .board{grid-template-rows:210px var(--reference-size,380px)}
+ body.portrait-map.map-expanded{overflow:hidden}
+}
