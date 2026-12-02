@@ -1,0 +1,103 @@
+/*
+ * НАРТ — каталог помещений и резидентов.
+ * Данные ниже демонстрационные. Замените их перед публикацией реального каталога.
+ * resident в occupied ссылается на id из residents. building — номер на плане.
+ */
+window.NART = {
+  demo: true,
+
+  free: [
+    { type: "Склад", building: "25", unit: "С-101", area: 640, floor: "1", note: "ворота на уровне земли", height: 6, power: 45, heating: "Отапливается", access: "Ворота на уровне земли" },
+    { type: "Склад", building: "6", unit: "С-104", area: 1200, floor: "1", note: "отапливаемый", height: 8, power: 80, heating: "Отапливается", access: "Грузовые ворота" },
+    { type: "Склад", building: "28", unit: "С-108", area: 320, floor: "1", note: "подъезд для грузовика", height: 5, power: 30, heating: "Уточнить", access: "Подъезд для грузовика" },
+    { type: "Офис", building: "24", unit: "О-203", area: 38, floor: "2", note: "окна во двор", height: 2.8, power: 8, heating: "Центральное", access: "Вход через общий холл" },
+    { type: "Офис", building: "21", unit: "О-312", area: 96, floor: "3", note: "кабинетная планировка", height: 3, power: 15, heating: "Центральное", access: "Вход через общий холл" },
+    { type: "Офис", building: "25", unit: "О-207", area: 74, floor: "2", note: "три кабинета", height: 3, power: 12, heating: "Центральное", access: "Вход с лестничной площадки" },
+    { type: "Производство", building: "29", unit: "П-103", area: 450, floor: "1", note: "высокие потолки", height: 7, power: 100, heating: "Уточнить", access: "Грузовые ворота" },
+    { type: "Производство", building: "31", unit: "П-106", area: 210, floor: "1", note: "отдельный вход", height: 4.5, power: 50, heating: "Отапливается", access: "Отдельный вход" },
+    { type: "Производство", building: "35", unit: "П-115", area: 360, floor: "1", note: "грузовые ворота", height: 6, power: 75, heating: "Отапливается", access: "Грузовые ворота" },
+    { type: "Свободная", building: "30", unit: "У-102", area: 300, floor: "1", note: "открытая планировка", height: 4, power: 40, heating: "Отапливается", access: "Отдельный вход" },
+    { type: "Свободная", building: "24", unit: "У-105", area: 110, floor: "1", note: "вход со двора", height: 3.2, power: 22, heating: "Центральное", access: "Вход со двора" },
+    { type: "Свободная", building: "32", unit: "У-204", area: 180, floor: "2", note: "угловое помещение", height: 3.4, power: 28, heating: "Уточнить", access: "Вход через общий холл" },
+    { type: "Склад", building: "35", unit: "С-117", area: 250, floor: "1", height: 6, power: 40, note: "Зона разгрузки у ворот" },
+    { type: "Склад", building: "6", unit: "С-209", area: 190, floor: "2", height: 4.2, power: 25, note: "Подъём груза на этаж согласуется отдельно" },
+    { type: "Склад", building: "10", unit: "С-128", area: 480, floor: "1", height: 6, power: 55, note: "Прямой подъезд к воротам" },
+    { type: "Офис", building: "25", unit: "О-304", area: 51, floor: "3", height: 2.9, power: 10, note: "Два кабинета" },
+    { type: "Офис", building: "25", unit: "О-406", area: 83, floor: "4", height: 3, power: 14, note: "Кабинеты вдоль фасада" },
+    { type: "Офис", building: "24", unit: "О-301", area: 65, floor: "3", height: 3, power: 12, note: "Три кабинета" },
+    { type: "Офис", building: "35", unit: "О-210", area: 64, floor: "2", height: 3, power: 12, note: "Кабинеты над цехом" },
+    { type: "Производство", building: "35", unit: "П-118", area: 175, floor: "1", height: 5, power: 45, note: "Место под вытяжку" },
+    { type: "Производство", building: "29", unit: "П-205", area: 160, floor: "2", height: 3.8, power: 36, note: "Помещение под лёгкое производство" },
+    { type: "Производство", building: "12", unit: "П-120", area: 290, floor: "1", height: 5.5, power: 60, note: "Отдельный вход" },
+    { type: "Свободная", building: "25", unit: "У-307", area: 108, floor: "3", height: 3.2, power: 20, note: "Открытая планировка" },
+    { type: "Свободная", building: "30", unit: "У-206", area: 142, floor: "2", height: 3.4, power: 24, note: "Отдельная лестница со двора" },
+    { type: "Свободная", building: "21", unit: "У-105", area: 120, floor: "1", height: 3.5, power: 20, note: "Вход со двора" },
+    { type: "Офис", building: "25", unit: "О-208", area: 45, floor: "2", height: 3, power: 8, note: "Кабинет рядом с лестницей" },
+    { type: "Офис", building: "25", unit: "О-209", area: 62, floor: "2", height: 3, power: 12, note: "Два кабинета" },
+    { type: "Офис", building: "25", unit: "О-308", area: 29, floor: "3", height: 3, power: 6, note: "Окна во двор" },
+    { type: "Офис", building: "25", unit: "О-408", area: 36, floor: "4", height: 3, power: 8, note: "Кабинет с отдельным входом с этажа" },
+    { type: "Офис", building: "24", unit: "О-205", area: 52, floor: "2", height: 3, power: 10, note: "Два кабинета" },
+    { type: "Офис", building: "24", unit: "О-305", area: 34, floor: "3", height: 3, power: 8, note: "Окна на улицу" },
+    { type: "Офис", building: "35", unit: "О-214", area: 38, floor: "2", height: 3, power: 8, note: "Кабинет рядом с лестницей" },
+    { type: "Офис", building: "25", unit: "О-211", area: 28, floor: "2", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-212", area: 31, floor: "2", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-309", area: 42, floor: "3", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-310", area: 36, floor: "3", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-311", area: 53, floor: "3", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-410", area: 32, floor: "4", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-411", area: 49, floor: "4", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "25", unit: "О-412", area: 41, floor: "4", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "24", unit: "О-206", area: 33, floor: "2", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "24", unit: "О-209", area: 49, floor: "2", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "24", unit: "О-308", area: 58, floor: "3", height: 3, power: 12, heating: "Центральное" },
+    { type: "Офис", building: "24", unit: "О-309", area: 27, floor: "3", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "35", unit: "О-215", area: 29, floor: "2", height: 3, power: 8, heating: "Центральное" },
+    { type: "Офис", building: "35", unit: "О-216", area: 43, floor: "2", height: 3, power: 12, heating: "Центральное" }
+  ],
+
+  occupied: [
+    { type: "Склад", building: "25", unit: "С-102", area: 520, floor: "1", resident: "red-bull" },
+    { type: "Склад", building: "6", unit: "С-105", area: 480, floor: "1", resident: "ladoga" },
+    { type: "Склад", building: "28", unit: "С-109", area: 710, floor: "1", resident: "ladoga" },
+    { type: "Офис", building: "25", unit: "О-205", area: 118, floor: "2", resident: "apple" },
+    { type: "Офис", building: "24", unit: "О-208", area: 64, floor: "2", resident: "kontur" },
+    { type: "Производство", building: "29", unit: "П-104", area: 280, floor: "1", resident: "sever" },
+    { type: "Производство", building: "35", unit: "П-116", area: 240, floor: "1", resident: "forma" },
+    { type: "Свободная", building: "30", unit: "У-101", area: 144, floor: "1", resident: "liniya" },
+    { type: "Свободная", building: "32", unit: "У-201", area: 126, floor: "2", resident: "kadr" },
+    { type: "Офис", building: "25", unit: "О-306", area: 56, floor: "3", resident: "grafit" },
+    { type: "Офис", building: "25", unit: "О-407", area: 48, floor: "4", resident: "grafit" },
+    { type: "Офис", building: "24", unit: "О-307", area: 42, floor: "3", resident: "mayak" },
+    { type: "Свободная", building: "24", unit: "У-106", area: 86, floor: "1", resident: "mayak" },
+    { type: "Склад", building: "6", unit: "С-207", area: 150, floor: "2", resident: "neva" },
+    { type: "Склад", building: "10", unit: "С-129", area: 310, floor: "1", resident: "neva" },
+    { type: "Производство", building: "35", unit: "П-119", area: 150, floor: "1", resident: "reika" },
+    { type: "Офис", building: "35", unit: "О-212", area: 46, floor: "2", resident: "reika" },
+    { type: "Производство", building: "12", unit: "П-122", area: 220, floor: "1", resident: "promves" },
+    { type: "Производство", building: "29", unit: "П-207", area: 155, floor: "2", resident: "promves" },
+    { type: "Свободная", building: "30", unit: "У-207", area: 96, floor: "2", resident: "fokus" },
+    { type: "Свободная", building: "21", unit: "У-106", area: 80, floor: "1", resident: "fokus" },
+    { type: "Офис", building: "21", unit: "О-210", area: 47, floor: "2", resident: "svet" },
+    { type: "Офис", building: "21", unit: "О-314", area: 55, floor: "3", resident: "svet" }
+  ],
+
+  // Служебные зоны только для указанных демонстрационных этажей.
+
+  residents: [
+    { id: "red-bull", name: "Red Bull Racing", logo: "red-bull-racing.svg", logoSize: 68 },
+    { id: "apple", name: "Apple", logo: "apple.svg", logoSize: 42, lightLogoPanel: true },
+    { id: "ladoga", name: "Ладога Карго", mark: "ЛК" },
+    { id: "kontur", name: "Контур Бюро", mark: "КБ" },
+    { id: "sever", name: "Северный Пакет", mark: "СП" },
+    { id: "forma", name: "Форма Цех", mark: "ФЦ" },
+    { id: "liniya", name: "Линия Объект", mark: "ЛО" },
+    { id: "kadr", name: "Кадр Студио", mark: "КС" },
+    { id: "grafit", name: "Графит Проект", mark: "ГП" },
+    { id: "mayak", name: "Маяк Сервис", mark: "МС" },
+    { id: "neva", name: "Невская Тара", mark: "НТ" },
+    { id: "reika", name: "Рейка Мебель", mark: "РМ" },
+    { id: "promves", name: "Промвес", mark: "ПВ" },
+    { id: "fokus", name: "Фокус Студия", mark: "ФС" },
+    { id: "svet", name: "Световая Линия", mark: "СЛ" }
+  ]
+};

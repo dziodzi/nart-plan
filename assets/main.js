@@ -4,10 +4,10 @@
   const $$ = (s,r=document) => [...r.querySelectorAll(s)];
   const buildings=new Map(JSON.parse($('#building-data').textContent).map(b=>[b.key,b]));
   const kinds={
-    warehouse:{name:'Склад',text:'Площадь для хранения и отгрузки товаров.'},
-    office:{name:'Офис',text:'Рабочее пространство для вашей команды.'},
-    production:{name:'Производство',text:'Помещение под оборудование и рабочие процессы.'},
-    other:{name:'Другой формат',text:'Расскажите о задаче — обсудим подходящий формат.'}
+    warehouse:{name:'Склад',text:'Хранение, сортировка и сборка заказов.'},
+    office:{name:'Офис',text:'Кабинет или этаж рядом со складом.'},
+    production:{name:'Производство',text:'Цеха и мастерские под оборудование.'},
+    other:{name:'Свободная планировка',text:'Шоурум, кафе или мастерская.'}
   };
   const views=$$('.view'), nav=$$('.section-nav a'), mapBuildings=$$('.building');
   const select=$('#building-select');
@@ -21,13 +21,13 @@
     const route=readHash();let page='territory',selected=null;
     if(route.startsWith('building-')){selected=buildings.get(route.slice(9));if(selected)page='building';}
     else if(route==='rent'||route.startsWith('rent-')){page='territory';selectedKind=kinds[route.slice(5)]?route.slice(5):selectedKind;}
-    else if(['access','cameras','logistics','documents','residents','contact'].includes(route))page=route;
+    else if(['access','cameras','logistics','documents','residents','contact','infrastructure','comfort','layouts'].includes(route))page=route;
     if(document.body.classList.contains('map-expanded')&&page!=='building'&&page!=='territory')setExpanded(false);
     document.body.dataset.page=page;
     setBuildingSheet(document.body.classList.contains('map-expanded')&&page==='building');
     selectedBuilding=selected?.key||null;
     views.forEach(v=>v.hidden=v.id!=='view-'+page);
-    nav.forEach(a=>{const target=a.hash.slice(1);const active=target===page||target==='territory'&&page==='building'||target==='access'&&['cameras','logistics','documents'].includes(page);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    nav.forEach(a=>{const target=a.hash.slice(1);const active=target===page||target==='territory'&&['building','layouts'].includes(page)||target==='infrastructure'&&page==='comfort'||target==='access'&&['cameras','logistics','documents'].includes(page);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     mapBuildings.forEach(g=>g.setAttribute('aria-pressed',String(g.dataset.building===selectedBuilding)));
     $$('[data-number]').forEach(n=>n.classList.toggle('selected',n.dataset.number===selectedBuilding));
     select.value=selectedBuilding||'';$('.map-index').classList.toggle('has-selection',Boolean(selected));
@@ -51,6 +51,9 @@
       residentBox.append(img,details);
     }
     if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$('#rent-request').textContent=({warehouse:'Подобрать склад',office:'Подобрать офис',production:'Подобрать помещение',other:'Обсудить мою задачу'})[selectedKind];$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+    const floorRooms=[...(window.NART?.free||[]),...(window.NART?.occupied||[])];
+    $('#building-floor').hidden=!selectedBuilding||!floorRooms.some(r=>String(r.building)===selectedBuilding);
+    $('#building-floor').dataset.floorBuilding=selectedBuilding||'';
     currentRoute=route;
     if(focus){const h=$('#view-'+page+' h2');h.tabIndex=-1;h.focus({preventScroll:true});}
   }
