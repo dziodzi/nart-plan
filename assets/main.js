@@ -7,20 +7,26 @@
     warehouse:{name:'Склад',text:'Площадь для хранения и отгрузки товаров.'},
     office:{name:'Офис',text:'Рабочее пространство для вашей команды.'},
     production:{name:'Производство',text:'Помещение под оборудование и рабочие процессы.'},
-    other:{name:'Другой формат',text:'Расскажите о задаче — обсудим подходящий формат.'}
+    other:{name:'Помещение',text:'Расскажите о задаче — обсудим подходящий формат.'}
   };
   const views=$$('.view'), nav=$$('.section-nav a'), mapBuildings=$$('.building');
   const select=$('#building-select');
   const mapUI=createMapUI($('#estate-map'),$('.drawing'));
   const panelFit=createPanelFit();
-  let selectedKind='warehouse',selectedBuilding=null,currentRoute='';
+  let selectedKind='other',selectedBuilding=null,currentRoute='',profileKey='17',requestBuilding=null;
+  const profiles={
+    '16':{title:'Универсальный корпус',functions:'Производство · склад',description:'Помещения для производства и хранения в одном корпусе.',kind:'production'},
+    '17':{title:'Гибкая конфигурация',functions:'Склад · производство · офисы',description:'Хранение, производство и команда на одной территории.',kind:'office'},
+    '18':{title:'Склад и логистика',functions:'Склад · грузовые операции',description:'Пространство для хранения и работы с поставками.',kind:'warehouse'}
+  };
   const aliases={main:'territory',about:'territory',spaces:'rent',contacts:'contact'};
   function readHash(){let raw='';try{raw=decodeURIComponent(location.hash.slice(1));}catch{}return aliases[raw]||raw||'territory';}
   function show(focus=false){
 
     const route=readHash();let page='territory',selected=null;
-    if(route.startsWith('building-')){selected=buildings.get(route.slice(9));if(selected)page='building';}
-    else if(route==='rent'||route.startsWith('rent-')){page='territory';selectedKind=kinds[route.slice(5)]?route.slice(5):selectedKind;}
+    if(route.startsWith('space-')&&profiles[route.slice(6)]){profileKey=route.slice(6);selectedKind=profiles[profileKey].kind;}
+    else if(route.startsWith('building-')){selected=buildings.get(route.slice(9));if(selected)page='building';}
+    else if(route==='rent'||route.startsWith('rent-')){page='territory';selectedKind=kinds[route.slice(5)]?route.slice(5):selectedKind;profileKey=({warehouse:'18',office:'17',production:'16',other:'17'})[selectedKind];}
     else if(['access','cameras','logistics','documents','residents','contact'].includes(route))page=route;
     if(document.body.classList.contains('map-expanded')&&page!=='building'&&page!=='territory')setExpanded(false);
     document.body.dataset.page=page;
@@ -50,7 +56,19 @@
       name.textContent=resident.name;kind.textContent=resident.kind+' · демо-резидент';details.append(name,kind);
       residentBox.append(img,details);
     }
-    if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$('#rent-request').textContent=({warehouse:'Подобрать склад',office:'Подобрать офис',production:'Подобрать помещение',other:'Обсудить мою задачу'})[selectedKind];$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+    if(page==='territory'){
+      const profile=profiles[profileKey];
+      $('#space-image').src='assets/spaces/building-'+profileKey+'.png';$('#space-image').alt='Архитектурный рендер корпуса '+profileKey;
+      $('#space-number').textContent=profileKey;$('#space-title').textContent=profile.title;$('#space-functions').textContent=profile.functions;$('#space-description').textContent=profile.description;
+      $('#rent-request').textContent='Запросить корпус '+profileKey;
+      $$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+      $$('[data-space]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.space===profileKey)));
+    }
+    mapBuildings.forEach(g=>g.classList.toggle('catalog-selected',page==='territory'&&g.dataset.building===profileKey));
+    const buildingProfile=selected&&profiles[selected.key];$('#building-profile').hidden=!buildingProfile;
+    if(buildingProfile){$('#building-profile-image').src='assets/spaces/building-'+selected.key+'.png';$('#building-profile-image').alt='Архитектурный рендер корпуса '+selected.key;$('#building-profile-title').textContent=buildingProfile.title;$('#building-profile-functions').textContent=buildingProfile.functions;}
+    $('#building-availability').hidden=Boolean(resident||buildingProfile);
+
     currentRoute=route;
     if(focus){const h=$('#view-'+page+' h2');h.tabIndex=-1;h.focus({preventScroll:true});}
   }
@@ -70,6 +88,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('building-sheet'))setBuildingSheet(false);else setExpanded(false);}});
   function go(route,focus=false){if(readHash()!==route)history.pushState(null,'','#'+encodeURIComponent(route));show(focus);}
   document.addEventListener('click',e=>{
+    const space=e.target.closest('[data-space]');if(space){go('space-'+space.dataset.space);return;}
     const building=e.target.closest('[data-building]');if(building){go('building-'+building.dataset.building,true);return;}
     if(e.target.closest('[data-entry]')){go('access');return;}
     const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.classList.contains('skip'))return;
@@ -80,6 +99,7 @@
   select.addEventListener('change',()=>go(select.value?'building-'+select.value:'territory'));
   $('#clear-building').addEventListener('click',()=>{go('territory');mapUI.overview();select.focus({preventScroll:true});});
   $('#focus-building').addEventListener('click',()=>mapUI.focus());
+  $('#space-on-map').addEventListener('click',()=>{go('building-'+profileKey,true);mapUI.focus();});
   window.addEventListener('popstate',()=>show());window.addEventListener('hashchange',()=>show());
 
   function createPanelFit(){
@@ -91,7 +111,7 @@
   const dialog=$('#request-dialog'),form=$('#request-form');let formStep=0,requestTrigger=null;
   function usableViewport(){const vv=window.visualViewport;dialog.style.setProperty('--usable-height',(vv?.height||innerHeight)+'px');dialog.style.setProperty('--usable-top',(vv?.offsetTop||0)+'px');}
   function setFormStep(step){formStep=step;$$('[data-form-step]',dialog).forEach(s=>s.hidden=+s.dataset.formStep!==step);$('#dialog-back').hidden=step===0;$('#dialog-next').hidden=step!==0;$('#dialog-send').hidden=step!==1;dialog.setAttribute('aria-labelledby',step===0?'dialog-title':$('.dialog-content [data-form-step="1"] h2').id||'dialog-task-title');$('.dialog-content [data-form-step="1"] h2').id='dialog-task-title';}
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-request]');if(!t)return;requestTrigger=t;$('#dialog-kind').textContent=kinds[selectedKind].name+' · Софийская, 60';setFormStep(0);usableViewport();dialog.showModal();});
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-request]');if(!t)return;requestTrigger=t;requestBuilding=t.id==='rent-request'?profileKey:null;$('#dialog-kind').textContent=(requestBuilding?'Корпус '+requestBuilding+' · ':'')+kinds[selectedKind].name+' · Софийская, 60';setFormStep(0);usableViewport();dialog.showModal();});
   $('#dialog-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>requestTrigger?.focus({preventScroll:true}));
   $('#dialog-next').addEventListener('click',()=>{if(!$('#area').checkValidity()){$('#area').reportValidity();return;}setFormStep(1);$('#task').focus({preventScroll:true});});
@@ -100,7 +120,7 @@
   form.addEventListener('submit',e=>{
     e.preventDefault();if(formStep===0){$('#dialog-next').click();return;}
     const area=$('#area').value.trim(),task=$('#task').value.trim();
-    const body='Здравствуйте!\nИнтересует: '+kinds[selectedKind].name+'.\n'+(area?'Площадь: '+area+' м².\n':'')+(task?'Дополнительно: '+task+'\n':'')+'\nПрошу сообщить доступные варианты и условия аренды на Софийской, 60.';
+    const body='Здравствуйте!\nИнтересует: '+kinds[selectedKind].name+'.\n'+(requestBuilding?'Корпус: '+requestBuilding+'.\n':'')+(area?'Площадь: '+area+' м².\n':'')+(task?'Дополнительно: '+task+'\n':'')+'\nПрошу сообщить доступные варианты и условия аренды на Софийской, 60.';
     location.href='mailto:info@nart.ru?subject='+encodeURIComponent('НАРТ — запрос на аренду: '+kinds[selectedKind].name)+'&body='+encodeURIComponent(body);
   });
   function createMapUI(svg, stage) {
