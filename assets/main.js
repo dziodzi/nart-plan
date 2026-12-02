@@ -4,10 +4,10 @@
   const $$ = (s,r=document) => [...r.querySelectorAll(s)];
   const buildings=new Map(JSON.parse($('#building-data').textContent).map(b=>[b.key,b]));
   const kinds={
-    warehouse:{name:'Склад',text:'Что будете хранить и как часто приезжают машины?'},
-    office:{name:'Офис',text:'Сколько человек в команде? Нужен ли офис рядом со складом?'},
-    production:{name:'Производство',text:'Что будете производить? Какие нужны коммуникации и подъезд?'},
-    other:{name:'Другой формат',text:'Расскажите, чем занимаетесь и какое помещение ищете.'}
+    warehouse:{name:'Склад',text:'Площадь для хранения и отгрузки товаров.'},
+    office:{name:'Офис',text:'Рабочее пространство для вашей команды.'},
+    production:{name:'Производство',text:'Помещение под оборудование и рабочие процессы.'},
+    other:{name:'Другой формат',text:'Расскажите о задаче — обсудим подходящий формат.'}
   };
   const views=$$('.view'), nav=$$('.section-nav a'), mapBuildings=$$('.building');
   const select=$('#building-select');
@@ -31,8 +31,9 @@
     mapBuildings.forEach(g=>g.setAttribute('aria-pressed',String(g.dataset.building===selectedBuilding)));
     $$('[data-number]').forEach(n=>n.classList.toggle('selected',n.dataset.number===selectedBuilding));
     select.value=selectedBuilding||'';$('.map-index').classList.toggle('has-selection',Boolean(selected));
+    $('#map-guide').hidden=Boolean(selectedBuilding);
     mapUI.select(selectedBuilding);$('#clear-building').hidden=!selectedBuilding;
-    $('#map-instruction').textContent=selected?selected.label+' выбран':document.body.classList.contains('portrait-map')?'Карту можно двигать':'Нажмите на корпус';
+    $('#map-instruction').textContent=selected?selected.label+' выбран':document.body.classList.contains('portrait-map')?'Нажмите на корпус — откроется карточка':'Нажмите на корпус — откроется карточка';
     $('#reference-label').textContent=selected?'ВЫБРАННЫЙ КОРПУС':'НАРТ · СПРАВОЧНАЯ';
     if(selected){$('#building-heading').textContent=selected.label;$('#building-address').textContent='Софийская ул., '+selected.address;$('#building-inquiry').href='mailto:info@nart.ru?subject='+encodeURIComponent('НАРТ — '+selected.label)+'&body='+encodeURIComponent('Здравствуйте! Интересуют помещения по адресу: Софийская улица, '+selected.address+'.\nНужная площадь: \nЗадача: ');}
     const residentSamples={
@@ -49,7 +50,7 @@
       name.textContent=resident.name;kind.textContent=resident.kind+' · демо-резидент';details.append(name,kind);
       residentBox.append(img,details);
     }
-    if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+    if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$('#rent-request').textContent=({warehouse:'Подобрать склад',office:'Подобрать офис',production:'Подобрать помещение',other:'Обсудить мою задачу'})[selectedKind];$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
     currentRoute=route;
     if(focus){const h=$('#view-'+page+' h2');h.tabIndex=-1;h.focus({preventScroll:true});}
   }
@@ -130,7 +131,7 @@
     function render() {
       const s=size(), ratio=s.w/s.h;
       document.body.classList.toggle('portrait-map',portrait.matches);
-      if (!key) $('#map-instruction').textContent=portrait.matches ? 'Карту можно двигать' : 'Нажмите на корпус';
+      if (!key) $('#map-instruction').textContent='Нажмите на корпус — откроется карточка';
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapArea===mode)));
       if (!portrait.matches || mode==='overview') { apply(fit(full,ratio)); return; }
       if (mode==='building' && key) {

@@ -298,3 +298,46 @@ body{height:100svh}
 }
 
 @media(max-height:350px) and (orientation:landscape){.view{padding:6px 12px;gap:6px}.view-flow{gap:6px}.resident-row{padding:4px 0}}
+
+/* Понятный первый шаг и контекст, сохраняя карту и существующую навигацию. */
+.rent-intro{color:var(--ink)}
+.rent-types a{border:1px solid #bec5b4;background:#eeefe6;padding-left:12px;padding-right:10px;justify-content:center;text-align:center}
+.rent-types{gap:8px}
+.rent-types a[aria-current=true]{border:1px solid #8e977e;background:#f0e5b7;box-shadow:inset 0 -3px var(--yellow);padding-bottom:10px;color:var(--ink);font-weight:600}
+.help-note{display:none}
+.map-guide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;max-width:calc(100% - 32px);width:max-content;padding:8px 13px;background:#f6f5eeed;border:1px solid #c1c8b6;color:#414c38;font-size:13px;line-height:1.4;text-align:center;pointer-events:none}
+.help-note h3{font-size:16px;font-weight:600;line-height:1.4;margin:0 0 12px;color:var(--ink)}
+.help-note p{font-size:14px;line-height:1.55;margin-bottom:12px}
+.help-note a{font-size:14px}
+.help-note dl{margin:0;display:grid;gap:14px}
+.help-note dl>div{border-left:2px solid #c4cbb9;padding-left:12px}
+.help-note dt{font-size:14px;font-weight:600;color:var(--ink)}
+.help-note dd{font-size:14px;line-height:1.5;margin:3px 0 0}
+@media(min-width:1001px) and (min-height:650px){
+ .help-note{display:block;margin-top:auto;border-top:1px solid #c7cdbc;padding-top:20px}
+ .view-flow{gap:18px}
+ .rent-types a{min-height:48px}
+ .resident-row{padding-top:16px;padding-bottom:16px}
+ .service-documents span{display:block}
+}
+@media(max-width:1000px) and (orientation:portrait){
+ .map-guide{bottom:42px;font-size:12px;line-height:1.3;padding:6px 9px;max-width:calc(100% - 20px)}
+ .rent-types{gap:5px 8px}
+ .rent-types a{min-height:34px;padding:5px 6px;font-size:17px}
+ .rent-types a[aria-current=true]{padding-bottom:5px}
+ .rent-intro{font-size:14px;line-height:1.35}
+ #view-territory .view-flow{gap:6px}
+ #view-territory #rent-description{font-size:13px;color:#66715b;line-height:1.35}
+}
+@media(max-width:1000px) and (orientation:landscape){
+ .rent-types{gap:4px 6px}
+ .rent-types a,.rent-types a[aria-current=true]{min-height:32px;padding:4px 6px;font-size:16px}
+ .rent-intro{font-size:13px;line-height:1.35}
+ #view-territory .view-flow{gap:5px}
+ #view-territory #rent-description{font-size:13px;line-height:1.35}
+ .map-guide{font-size:11px;padding:5px 8px;bottom:8px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #view-territory .view-flow{gap:5px}
+ .rent-intro{font-size:13px;line-height:1.35}
+}
