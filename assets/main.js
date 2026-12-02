@@ -61,7 +61,7 @@
     document.body.classList.toggle('map-expanded',expanded);
     $('#map-expand').setAttribute('aria-expanded',String(expanded));
     $('#map-expand').textContent=expanded?'Свернуть карту':'Развернуть карту';
-    setBuildingSheet(expanded&&Boolean(selectedBuilding));
+    setBuildingSheet(false);
   }
   function setBuildingSheet(open){
     const sheet=$('#reference');
