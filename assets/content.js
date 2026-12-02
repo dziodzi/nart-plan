@@ -1,51 +1,64 @@
-// Содержание из nart-site. Помещения и схема этажа демонстрационные.
+// Планировка перенесена из nart-site: этажи, лестницы, двери, окна, помещения и все параметры.
 (() => {
   const $=s=>document.querySelector(s),data=window.NART||{};
-  const rooms=[...(data.free||[]).map(r=>({...r,occupied:false})),...(data.occupied||[]).map(r=>({...r,occupied:true}))];
-  const buildingKeys=[...new Set(rooms.map(r=>String(r.building)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  const dialog=$('#floor-dialog'),buildingSelect=$('#floor-building'),levelSelect=$('#floor-level'),layoutSelect=$('#layout-building'),svg=$('#floor-map');
-  let selectedBuilding='25',selectedRoom=null,trigger=null,view={x:0,y:0,w:720,h:380},drag=null,dragged=false;
-  function applyView(){svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));}
-  function zoom(factor){const w=Math.max(180,Math.min(720,view.w*factor)),h=w*380/720;let x=view.x+view.w/2,y=view.y+view.h/2;if(selectedRoom){const node=svg.querySelector('[data-room="'+roomKey(selectedRoom)+'"]');if(node){const b=node.getBBox();x=b.x+b.width/2;y=b.y+b.height/2;}}view={x:Math.max(0,Math.min(720-w,x-w/2)),y:Math.max(0,Math.min(380-h,y-h/2)),w,h};applyView();}
-  $('#floor-plus').addEventListener('click',()=>zoom(.65));$('#floor-minus').addEventListener('click',()=>zoom(1/.65));$('#floor-fit').addEventListener('click',()=>{view={x:0,y:0,w:720,h:380};applyView();});
-  svg.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;dragged=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...view}};});
-  svg.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||view.w===720)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<5)return;dragged=true;svg.setPointerCapture(e.pointerId);const r=svg.getBoundingClientRect(),scale=Math.max(view.w/r.width,view.h/r.height);view={...drag.start,x:Math.max(0,Math.min(720-view.w,drag.start.x-dx*scale)),y:Math.max(0,Math.min(380-view.h,drag.start.y-dy*scale))};applyView();});
-  function release(e){if(drag?.id===e.pointerId){if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);drag=null;}}svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);svg.addEventListener('click',e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault();dragged=false;}},true);
-  const ns='http://www.w3.org/2000/svg';
-  function element(tag,attrs={},text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;}
-  for(const key of buildingKeys){for(const select of [buildingSelect,layoutSelect]){const o=document.createElement('option');o.value=key;o.textContent='Корпус '+key;select.append(o);}}
-  layoutSelect.value=selectedBuilding;
-  function roomKey(r){return r.unit+'-'+r.floor;}
-  function details(room){
-    selectedRoom=room;$('#floor-room-title').textContent=room.unit+' · '+room.area+' м²';$('#floor-room-type').textContent=room.type+' · '+(room.occupied?'Занято в примере':'Свободно в примере');
-    const facts=$('#floor-room-facts');facts.replaceChildren();
-    for(const [label,value] of [['Этаж',room.floor],['Высота',room.height?room.height+' м':'Уточняется'],['Мощность',room.power?room.power+' кВт':'Уточняется'],['Отопление',room.heating||'Уточняется']]){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;row.append(dt,dd);facts.append(row);}
-    $('#floor-enquiry').href='mailto:info@nart.ru?subject='+encodeURIComponent('НАРТ — корпус '+selectedBuilding+', '+room.unit)+'&body='+encodeURIComponent('Здравствуйте! Интересует помещение '+room.unit+' в корпусе '+selectedBuilding+' (в демонстрационной схеме '+room.area+' м²). Подскажите фактическое наличие, планировку и условия аренды.');
-    svg.querySelectorAll('[data-room]').forEach(g=>g.setAttribute('aria-pressed',String(g.dataset.room===roomKey(room))));
+  const all=[...(data.free||[]),...(data.occupied||[])];
+  const keys=[...new Set(all.map(r=>String(r.building)))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+  const dialog=$('#floor-dialog'),buildingSelect=$('#fp-building'),layoutSelect=$('#layout-building'),workspace=$('#fp-workspace'),viewport=$('#fp-viewport'),sheet=$('#fp-sheet');
+  let building='25',floor='1',room=null,trigger=null,zoom=100,pan={x:0,y:0},drag=null,dragged=false,mode='drawing';
+  const roomControls=new Map();
+  function node(tag,className,text){const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;}
+  keys.forEach(key=>[buildingSelect,layoutSelect].forEach(select=>{const o=node('option','',`Корпус ${key}`);o.value=key;select.append(o);}));layoutSelect.value=building;
+  const levels=()=>[...new Set(all.filter(r=>String(r.building)===building).map(r=>String(r.floor)))].sort((a,b)=>Number(a)-Number(b));
+  const shortLandscape=()=>matchMedia('(max-height:500px) and (orientation:landscape)').matches;
+  function setMode(next){mode=next;workspace.dataset.mode=next;dialog.dataset.mode=next;document.querySelectorAll('[data-fp-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fpMode===next)));}
+  document.querySelectorAll('[data-fp-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.fpMode)));
+  function paintZoom(){sheet.style.transform=`translate(${pan.x}px,${pan.y}px) scale(${zoom/100})`;$('#fp-percent').textContent=zoom+'%';$('#fp-minus').disabled=zoom<=100;$('#fp-plus').disabled=zoom>=175;}
+  function resetZoom(){zoom=100;pan={x:0,y:0};paintZoom();}
+  function changeZoom(delta){const previous=zoom;zoom=Math.min(175,Math.max(100,zoom+delta));if(zoom===100)pan={x:0,y:0};else{pan.x=pan.x*zoom/previous;pan.y=pan.y*zoom/previous;}constrainPan();paintZoom();}
+  function constrainPan(){const r=viewport.getBoundingClientRect();pan.x=Math.max(-Math.max(0,r.width*(zoom/100-1)),Math.min(0,pan.x));pan.y=Math.max(-Math.max(0,r.height*(zoom/100-1)),Math.min(0,pan.y));}
+  $('#fp-minus').addEventListener('click',()=>changeZoom(-25));$('#fp-plus').addEventListener('click',()=>changeZoom(25));$('#fp-reset').addEventListener('click',resetZoom);
+  viewport.addEventListener('pointerdown',e=>{if(zoom<=100||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:{...pan}};dragged=false;});
+  viewport.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<5)return;dragged=true;viewport.setPointerCapture(e.pointerId);pan={x:drag.start.x+dx,y:drag.start.y+dy};constrainPan();paintZoom();});
+  function release(e){if(drag?.id===e.pointerId){if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);drag=null;}}
+  viewport.addEventListener('pointerup',release);viewport.addEventListener('pointercancel',release);viewport.addEventListener('click',e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault();dragged=false;}},true);
+  function selectRoom(next,fromUser=false){
+    room=next;
+    roomControls.forEach((controls,item)=>controls.forEach(b=>b.setAttribute('aria-pressed',String(item===next))));
+    $('#fp-room-title').textContent=next.unit+' · '+next.area+' м²';$('#fp-room-status').textContent=next.type+' · '+(next.resident?'занято в примере':'свободно в примере');
+    const specs=$('#fp-specs');specs.replaceChildren();
+    for(const [label,value] of [['Площадь',next.area+' м²'],['Мощность',next.power?next.power+' кВт':'Уточняется'],['Высота потолка',next.height?String(next.height).replace('.',',')+' м':'Уточняется'],['Этаж',next.floor],['Отопление',next.heating||'Уточняется'],['Доступ',next.access||'Уточняется'],['Особенности',next.note||'Уточняются']]){
+      const row=node('div'),dt=node('dt','',label),dd=node('dd','',value);row.append(dt,dd);specs.append(row);
+    }
+    $('#fp-enquiry').href='mailto:info@nart.ru?subject='+encodeURIComponent('НАРТ — корпус '+building+', '+next.unit)+'&body='+encodeURIComponent('Здравствуйте! Интересует помещение '+next.unit+' в корпусе '+building+' (пример на схеме: '+next.area+' м², этаж '+next.floor+'). Уточните фактическое наличие, параметры и условия аренды.');
+    if(fromUser&&shortLandscape())setMode('details');
   }
-  function draw(){
-    view={x:0,y:0,w:720,h:380};applyView();
-    const list=rooms.filter(r=>String(r.building)===selectedBuilding&&String(r.floor)===levelSelect.value);
-    svg.replaceChildren(element('title',{id:'floor-map-title'},'Демонстрационная планировка корпуса '+selectedBuilding+', этаж '+levelSelect.value));
-    svg.append(element('rect',{x:20,y:20,width:680,height:340,fill:'#eceee3',stroke:'#9ba58c','stroke-width':2}),element('rect',{x:35,y:166,width:650,height:48,fill:'#f6f5ee'}),element('text',{x:360,y:194,'text-anchor':'middle',class:'floor-corridor'},'ОБЩИЙ ПРОХОД'));
-    const groups=[list.filter((_,i)=>i%2===0),list.filter((_,i)=>i%2===1)];
-    groups.forEach((row,index)=>{
-      if(!row.length)return;const total=row.reduce((n,r)=>n+Number(r.area),0),gap=8,min=64,available=634-gap*(row.length-1)-min*row.length;let x=43;
-      row.forEach(room=>{const width=min+Math.max(0,available)*room.area/total,y=index?225:38;
-        const g=element('g',{class:'floor-room'+(room.occupied?' is-occupied':''),role:'button',tabindex:'0','aria-label':room.unit+', '+room.type+', '+room.area+' м², '+(room.occupied?'занято в примере':'свободно в примере'),'aria-pressed':'false','data-room':roomKey(room)});
-        g.append(element('rect',{x,y,width,height:116,rx:0}),element('text',{x:x+width/2,y:y+48,'text-anchor':'middle',class:'floor-unit'},room.unit),element('text',{x:x+width/2,y:y+73,'text-anchor':'middle',class:'floor-area'},room.area+' м²'));
-        g.addEventListener('click',()=>details(room));g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();details(room);}});svg.append(g);x+=width+gap;
-      });
+  function drawLevel(nextFloor,preferred){
+    floor=nextFloor;resetZoom();roomControls.clear();
+    document.querySelectorAll('[data-fp-level]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fpLevel===floor)));
+    const list=all.filter(r=>String(r.building)===building&&String(r.floor)===floor),split=Math.ceil(list.length/2),bands=[$('#fp-units-top'),$('#fp-units-bottom')];
+    bands.forEach((band,i)=>{const subset=i?list.slice(split):list.slice(0,split);band.replaceChildren();band.classList.toggle('is-empty',!subset.length);band.style.gridTemplateColumns=subset.map(r=>Math.max(1,Math.sqrt(Number(r.area)||0))+'fr').join(' ');});
+    const index=$('#fp-room-list');index.replaceChildren();
+    list.forEach((item,i)=>{
+      const occupied=Boolean(item.resident),shape=node(occupied?'div':'button','fp-unit'+(occupied?' is-occupied':'')+(['Офис','Свободная'].includes(item.type)?' has-window':''));
+      shape.append(node('span','fp-unit-id',item.unit),node('small','',occupied?'Занято':item.area+' м²'));
+      const fixture=node('span','fp-fixture');fixture.dataset.kind=item.type==='Офис'?'desk':item.type==='Склад'?'rack':'workbench';fixture.setAttribute('aria-hidden','true');shape.append(fixture);
+      if(!occupied){shape.type='button';shape.setAttribute('aria-label',`${item.unit}, ${item.type}, ${item.area} м²`);}else shape.setAttribute('aria-label',item.unit+', занято в примере');
+      const row=node(occupied?'div':'button','fp-room-row'+(occupied?' is-occupied':''));row.append(node('strong','',item.unit),node('span','',item.area+' м²'+(occupied?' · Занято':'')));
+      if(!occupied){row.type='button';roomControls.set(item,[shape,row]);[shape,row].forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>selectRoom(item,true));});}
+      bands[i<split?0:1].append(shape);index.append(row);
     });
-    if(list.length)details(list[0]);
+    $('#fp-entry').hidden=floor!=='1';
+    const stairLinks=$('#fp-stair-links');stairLinks.replaceChildren();const sorted=levels(),at=sorted.indexOf(floor);
+    [sorted[at-1],sorted[at+1]].filter(Boolean).forEach(target=>{const b=node('button','',`На ${target} этаж`);b.type='button';b.addEventListener('click',()=>{drawLevel(target);$('#fp-levels [data-fp-level="'+target+'"]').focus({preventScroll:true});});stairLinks.append(b);});
+    const initial=roomControls.has(preferred)?preferred:list.find(r=>!r.resident)||list[0];if(initial)selectRoom(initial);
   }
-  function levels(){
-    const previous=levelSelect.value;levelSelect.replaceChildren();
-    [...new Set(rooms.filter(r=>String(r.building)===selectedBuilding).map(r=>String(r.floor)))].sort((a,b)=>Number(a)-Number(b)).forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f+' этаж';levelSelect.append(o);});
-    if([...levelSelect.options].some(o=>o.value===previous))levelSelect.value=previous;draw();
+  function chooseBuilding(key,preferred){
+    building=key;buildingSelect.value=key;$('#fp-title').textContent='Корпус '+building+' · планировка';const list=$('#fp-levels');list.replaceChildren();
+    levels().forEach(level=>{const b=node('button','',level+' этаж');b.type='button';b.dataset.fpLevel=level;b.addEventListener('click',()=>drawLevel(level));list.append(b);});
+    drawLevel(preferred?String(preferred.floor):levels()[0],preferred);setMode('drawing');
   }
-  document.addEventListener('click',e=>{const button=e.target.closest('[data-open-floor]');if(!button)return;trigger=button;selectedBuilding=button.dataset.floorBuilding||layoutSelect.value||'25';buildingSelect.value=selectedBuilding;$('#floor-title').textContent='Корпус '+selectedBuilding+' · планировка';levels();dialog.showModal();});
-  buildingSelect.addEventListener('change',()=>{selectedBuilding=buildingSelect.value;$('#floor-title').textContent='Корпус '+selectedBuilding+' · планировка';levels();});
-  levelSelect.addEventListener('change',draw);
-  $('#floor-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>trigger?.focus({preventScroll:true}));
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-open-floor]');if(!b)return;trigger=b;chooseBuilding(b.dataset.floorBuilding||layoutSelect.value||'25');dialog.showModal();resetZoom();});
+  buildingSelect.addEventListener('change',()=>chooseBuilding(buildingSelect.value));$('#fp-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>trigger?.focus({preventScroll:true}));
+  new ResizeObserver(()=>{constrainPan();paintZoom();}).observe(viewport);
+  window.addEventListener('resize',()=>{if(mode==='details'&&!shortLandscape())setMode('drawing');});
 })();

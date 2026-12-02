@@ -50,7 +50,7 @@
       name.textContent=resident.name;kind.textContent=resident.kind+' · демо-резидент';details.append(name,kind);
       residentBox.append(img,details);
     }
-    if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$('#rent-request').textContent=({warehouse:'Подобрать склад',office:'Подобрать офис',production:'Подобрать помещение',other:'Обсудить мою задачу'})[selectedKind];$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+    if(page==='territory'){$('#rent-description').textContent=kinds[selectedKind].text;$('#rent-request').textContent=({warehouse:'Подобрать склад',office:'Подобрать офис',production:'Подобрать помещение',other:'Подобрать помещение'})[selectedKind];$$('[data-kind]').forEach(a=>{if(a.dataset.kind===selectedKind)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
     const floorRooms=[...(window.NART?.free||[]),...(window.NART?.occupied||[])];
     $('#building-floor').hidden=!selectedBuilding||!floorRooms.some(r=>String(r.building)===selectedBuilding);
     $('#building-floor').dataset.floorBuilding=selectedBuilding||'';
